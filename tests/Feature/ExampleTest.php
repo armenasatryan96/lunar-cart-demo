@@ -2,11 +2,18 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Database\Seeders\DemoStoreSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    protected string $seeder = DemoStoreSeeder::class;
+
     /**
      * A basic test example.
      */
