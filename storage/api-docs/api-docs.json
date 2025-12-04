@@ -1,0 +1,271 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Lunar Cart API",
+        "description": "Cart drawer endpoints powered by Lunar Core",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://my-default-host.com",
+            "description": "Application host"
+        },
+        {
+            "url": "http://localhost"
+        }
+    ],
+    "paths": {
+        "/api/cart/lines": {
+            "post": {
+                "tags": [
+                    "Cart"
+                ],
+                "summary": "Add a product variant to the cart",
+                "operationId": "cartAddLine",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "variant_id"
+                                ],
+                                "properties": {
+                                    "variant_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "quantity": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated cart summary",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CartSummary"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/cart/lines/{line}": {
+            "delete": {
+                "tags": [
+                    "Cart"
+                ],
+                "summary": "Remove a cart line",
+                "operationId": "cartDeleteLine",
+                "parameters": [
+                    {
+                        "name": "line",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated cart summary",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CartSummary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Cart line not found"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Cart"
+                ],
+                "summary": "Update the quantity for a cart line",
+                "operationId": "cartUpdateLine",
+                "parameters": [
+                    {
+                        "name": "line",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "quantity"
+                                ],
+                                "properties": {
+                                    "quantity": {
+                                        "type": "integer",
+                                        "example": 2
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated cart summary",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CartSummary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Cart line not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/cart": {
+            "delete": {
+                "tags": [
+                    "Cart"
+                ],
+                "summary": "Clear the cart and remove all lines",
+                "operationId": "cartClear",
+                "responses": {
+                    "200": {
+                        "description": "Empty cart summary",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CartSummary"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/cart/summary": {
+            "get": {
+                "tags": [
+                    "Cart"
+                ],
+                "summary": "Get the cart summary for the drawer",
+                "operationId": "cartSummary",
+                "responses": {
+                    "200": {
+                        "description": "Cart summary payload",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CartSummary"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CartItem": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "product_title": {
+                        "type": "string",
+                        "example": "Product name"
+                    },
+                    "variant_sku": {
+                        "type": "string",
+                        "example": "SKU-001"
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "unit_price": {
+                        "type": "string",
+                        "example": "10.00"
+                    },
+                    "line_total": {
+                        "type": "string",
+                        "example": "20.00"
+                    }
+                },
+                "type": "object"
+            },
+            "CartTotals": {
+                "properties": {
+                    "subtotal": {
+                        "type": "string",
+                        "example": "20.00"
+                    },
+                    "tax": {
+                        "type": "string",
+                        "example": "0.00"
+                    },
+                    "total": {
+                        "type": "string",
+                        "example": "20.00"
+                    }
+                },
+                "type": "object"
+            },
+            "CartSummary": {
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CartItem"
+                        }
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/CartTotals"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "example": 2
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Cart",
+            "description": "Operations for the shopping cart drawer"
+        }
+    ]
+}

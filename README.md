@@ -1,66 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Lunar Cart Demo
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A minimal Laravel 11 + Lunar Core storefront that renders products with Blade, plain CSS/JS, and shows the cart as a slide-in drawer. The project skips any admin panel (Filament/Lunar admin) – demo catalog data is created by a seeder.
 
-## About Laravel
+## Setup
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. Install dependencies:
+   ```bash
+   composer install
+   npm install
+   ```
+2. Copy `.env.example` to `.env`, set `APP_KEY` and configure your DB (SQLite or MySQL both work).  
+   ```bash
+   php artisan key:generate
+   ```
+3. Run migrations (vendor Lunar migrations are auto-loaded):
+   ```bash
+   php artisan migrate
+   ```
+4. Seed demo data:
+   ```bash
+   php artisan db:seed --class=DemoStoreSeeder
+   ```
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Running the app
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Serve the app: `php artisan serve`
+- Storefront: `GET /` – lists seeded products with “Add to cart” forms.
+- Cart drawer API (CSRF-protected, lives under `/api/cart/*`):
+  - `POST /api/cart/lines`
+  - `PATCH /api/cart/lines/{line}`
+  - `DELETE /api/cart/lines/{line}`
+  - `DELETE /api/cart`
+  - `GET /api/cart/summary`
 
-## Learning Laravel
+## Frontend notes
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Markup is pure Blade/HTML (`resources/views/**`), styles live in `public/css/app.css`, and behavior in `public/js/app.js`.
+- The cart button in the header opens a right-side drawer that fetches `GET /api/cart/summary`, updates counts/totals, and lets you change quantities or remove lines via fetch calls.
+- No CSS/JS frameworks are used.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Swagger / OpenAPI
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Docs path: `/api/documentation`
+- Regenerate after code changes:  
+  ```bash
+  php artisan l5-swagger:generate
+  ```
 
-## Laravel Sponsors
+## Testing
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Run the full suite (uses in-memory SQLite by default per `phpunit.xml`):
+```bash
+php artisan test
+```
 
-### Premium Partners
+## What’s included
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Demo catalog seeder with a channel, currency, tax setup, and three products/variants (`database/seeders/DemoStoreSeeder.php`).
+- CartService using Lunar `CartSession` for add/update/remove/clear/summary.
+- Cart drawer UI with responsive slide-in + overlay, all in plain CSS/JS.
+- Feature + unit tests for cart calculations and API endpoints.
